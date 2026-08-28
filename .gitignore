@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.npy
+*.mcap
+*.mp4
+.ruff_cache/
+# Station-local: CAN names, camera serials and hardware types differ per site and
+# must never land in a commit.
+station.local.yaml

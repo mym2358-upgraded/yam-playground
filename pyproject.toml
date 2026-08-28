@@ -1,0 +1,48 @@
+[project]
+name = "yam-playground"
+version = "0.0.1"
+description = "Personal YAM playground - pinned to lab42's i2rt submodule commit"
+readme = "README.md"
+requires-python = "==3.11.*"
+dependencies = [
+    "i2rt",
+    "numpy>=1.24",
+    "tyro>=0.9",
+]
+
+[dependency-groups]
+dev = ["ruff==0.15.6"]
+
+# Editable install straight out of the submodule -- never `uv sync` inside third_party/.
+# `i2rt` is also an unrelated package on PyPI; this is what pins it to our checkout.
+[tool.uv.sources]
+i2rt = { path = "third_party/i2rt", editable = true }
+
+[tool.uv]
+# i2rt depends on ruckig, which ships no prebuilt wheel and compiles C++ at install time.
+# Its sdist build breaks under scikit-build-core >= 0.10 (rejects the deprecated
+# `cmake.targets` key). uv only honours build-constraint-dependencies from the workspace
+# root, so i2rt declaring it is not enough -- it has to be repeated here.
+# lab42 and yam-abc-reproduce both carry this same line.
+build-constraint-dependencies = ["scikit-build-core<0.10"]
+
+[project.scripts]
+yam-read = "yam_playground.scripts.read_state:entrypoint"
+yam-move = "yam_playground.scripts.move_to:entrypoint"
+yam-record = "yam_playground.scripts.record_replay:entrypoint"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["yam_playground"]
+
+# Match lab42 / i2rt so anything you graduate upstream passes their CI unchanged.
+[tool.ruff]
+line-length = 119
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "ANN", "B"]
+ignore = ["ANN401"]
